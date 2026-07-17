@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Github, Linkedin, Mail, ExternalLink, Code, Palette, Zap, Menu, X, Award, Briefcase, GraduationCap, Download, Sun, Moon, TrendingUp, Target } from 'lucide-react';
+import emailjs from "@emailjs/browser";
+
 
 export default function Portfolio() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -106,23 +108,95 @@ export default function Portfolio() {
     requestAnimationFrame(animate);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert('Message sent! Thank you for reaching out.');
-    setFormData({ name: '', email: '', message: '' });
-  };
+  const handleSubmit = async (e) => {
+  e.preventDefault();
 
-  const allProjects = [
-    {
-      title: "Online Grocery Store",
-      description: "Developed a full-stack e-commerce grocery platform with secure authentication, product management, cart functionality, and order tracking. Implemented category-wise product search, QR payments, inventory updates, toast notifications, and admin dashboard.",
-      tech: ["React", "Spring Boot", "MySQL", "REST APIs", "JavaScript", "Tailwind CSS"],
-      gradient: "from-pink-500 to-rose-500",
-      link: "#",
-      period: "Feb 2025 - Aug 2025",
-      category: "Full-Stack"
+  if (!formData.name || !formData.email || !formData.message) {
+    alert("Please fill all fields.");
+    return;
+  }
+
+  try {
+    await emailjs.send(
+      "service_e2vt4gj",
+      "template_kt2nfwk",
+      {
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
+      },
+      "G22C_HniOBpTSn4kk"
+    );
+
+    alert("Message sent successfully!");
+
+    setFormData({
+      name: "",
+      email: "",
+      message: "",
+    });
+  } catch (error) {
+    console.error(error);
+    alert("Failed to send message.");
+  }
+};
+
+const allProjects = [
+  {
+    title: "Online Grocery Store",
+    description:
+      "Developed a full-stack e-commerce grocery platform with secure authentication, product management, cart functionality, and order tracking. Implemented category-wise product search, QR payments, inventory updates, toast notifications, and admin dashboard.",
+    tech: [
+      "React",
+      "Spring Boot",
+      "MySQL",
+      "REST APIs",
+      "JavaScript",
+      "Tailwind CSS",
+    ],
+    gradient: "from-pink-500 to-rose-500",
+    link: "#",
+    period: "Feb 2025 - Aug 2025",
+    category: "Full-Stack",
+  },
+  {
+    title: "ZoneOut – Turf Booking Website",
+    description:
+      "Developed a scalable full-stack turf booking platform with React, Spring Boot, MySQL, and an ASP.NET Core microservice. Integrated Razorpay payments, implemented real-time slot booking with concurrency control to prevent double bookings, enforced role-based access control (RBAC) for customers, providers, and admins, and built dedicated dashboards for booking management, turf management, earnings, payments, and reviews.",
+    tech: [
+      "React",
+      "Spring Boot",
+      "MySQL",
+      "ASP.NET Core",
+      "Razorpay",
+      "REST APIs",
+      "Java",
+      "Hibernate",
+      "Tailwind CSS",
+    ],
+    gradient: "from-blue-500 to-cyan-500",
+    link: "#",
+    period: "Jul 2025 - Aug 2025",
+    category: "Full-Stack",
+  },
+  {
+      title: "Personal Portfolio Website",
+      description:
+      "Designed and developed a responsive personal portfolio website to showcase my projects, technical skills, education, and achievements. Built with React and Tailwind CSS, featuring smooth animations, interactive UI components, dark theme, and a modern responsive layout for an enhanced user experience.",
+    tech: [
+      "React",
+      "JavaScript",
+      "Tailwind CSS",
+      "HTML5",
+      "CSS3",
+      "Vite"
+    ],
+    gradient: "from-violet-500 to-purple-500",
+    link: "https://github.com/Shadow2002-hub/soniyaPortfoloio",
+    period: "Jul 2026",
+    category: "Frontend"
     }
-  ];
+];
 
   const filteredProjects = projectFilter === 'All'
     ? allProjects
@@ -648,7 +722,7 @@ export default function Portfolio() {
               className={`bloom-btn px-8 py-3 rounded-full text-sm font-medium tracking-wide border transition-colors ${dark ? 'border-pink-400/40 text-pink-300 hover:bg-pink-900/20' : 'border-pink-400 text-pink-700 hover:bg-pink-50'}`}>
               View Projects
             </a>
-            <a href="/portfolio/Resume.pdf" target="_blank" rel="noopener noreferrer"
+            <a href="/soniyaPortfoloio/Resume.pdf" target="_blank" rel="noopener noreferrer"
               className={`bloom-btn px-8 py-3 rounded-full text-sm font-medium tracking-wide border inline-flex items-center gap-2 transition-colors ${dark ? 'border-rose-400/40 text-rose-300 hover:bg-rose-900/20' : 'border-rose-400 text-rose-700 hover:bg-rose-50'}`}>
               <Download size={15} /> Resume
             </a>
@@ -959,7 +1033,7 @@ export default function Portfolio() {
 
           <div className={`rounded-3xl p-10 border ${dark ? 'bg-white/[0.04] border-pink-900/20' : 'bg-white/70 border-pink-200/50'}`}
             style={{ backdropFilter: 'blur(20px)' }}>
-            <div className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-6">
               {[
                 { type: 'text', name: 'name', placeholder: 'Your Name', value: formData.name, onChange: (e) => setFormData({ ...formData, name: e.target.value }) },
                 { type: 'email', name: 'email', placeholder: 'Your Email', value: formData.email, onChange: (e) => setFormData({ ...formData, email: e.target.value }) },
@@ -969,12 +1043,12 @@ export default function Portfolio() {
               ))}
               <textarea placeholder="Your Message" rows={5} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 className={`petal-input w-full px-6 py-4 rounded-2xl text-sm border resize-none focus:border-pink-400/60 ${dark ? 'bg-pink-950/20 border-pink-900/30 text-pink-100 placeholder-pink-200/20' : 'bg-pink-50/80 border-pink-200/60 text-rose-900 placeholder-rose-300'}`} />
-              <button onClick={handleSubmit}
+              <button type="submit"
                 className="bloom-btn w-full py-4 rounded-2xl text-sm font-medium tracking-widest uppercase text-white"
                 style={{ background: 'linear-gradient(135deg, #f9a8d4, #e879f9, #c084fc)' }}>
                 Send Message ✿
               </button>
-            </div>
+            </form>
           </div>
 
           <div className={`mt-10 flex gap-8 justify-center flex-wrap text-xs tracking-wide ${dark ? 'text-pink-200/40' : 'text-rose-700/50'}`}>
